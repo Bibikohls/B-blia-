@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#f8f3e7">
+<title>Jardim da Palavra</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&display=swap" rel="stylesheet">
+<style>
+  :root{
+    color-scheme:light;
+    --moss:#566441;
+    --moss-deep:#3d472f;
+    --sage:#8a9a6b;
+    --sage-soft:#aab592;
+    --bg:#f8f3e7;
+    --cream:#f3ead6;
+    --paper:#fffdf8;
+    --paper-2:#ece1c9;
+    --taupe:#a8966f;
+    --peach:#e6b394;
+    --peach-soft:#f0cbb2;
+    --gold:#bd9544;
+    --ink:#2f2d1f;
+    --ink-soft:#585336;
+    --line:#ddd1b6;
+    --shadow:rgba(69,79,53,.16);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background-color:var(--bg);}
+  body{
+    font-family:'Fraunces',Georgia,serif;
+    color:var(--ink);
+    font-weight:450;
+    background-color:var(--bg);
+    line-height:1.62;
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  .bg-fill{
+    position:fixed;top:0;left:0;right:0;bottom:0;width:100%;height:100%;z-index:-1;
+    background-color:#f8f3e7;
+    background-image:
+      radial-gradient(circle at 12% 2%, rgba(138,154,107,.12), rgba(138,154,107,0) 45%),
+      radial-gradient(circle at 92% 8%, rgba(230,179,148,.10), rgba(230,179,148,0) 40%),
+      radial-gradient(circle at 50% 100%, rgba(93,107,72,.06), rgba(93,107,72,0) 55%);
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:26px 18px 70px;}
+
+  /* ---------- Cabeçalho ---------- */
+  header{text-align:center;margin-bottom:22px;position:relative;}
+  .leaf-top{display:block;margin:0 auto 8px;width:34px;height:34px;opacity:.85;}
+  h1{
+    font-family:'Playfair Display',serif;
+    font-weight:600;
+    font-size:2.35rem;
+    margin:0;
+    letter-spacing:.5px;
+    color:var(--moss-deep);
+    line-height:1.1;
+  }
+  .sub{
+    font-style:italic;
+    color:var(--ink-soft);
+    font-size:1rem;
+    margin-top:4px;
+  }
+
+  /* ---------- Painel de progresso ---------- */
+  .overview{
+    background:linear-gradient(160deg,var(--paper) 0%,var(--cream) 100%);
+    border:1px solid var(--line);
+    border-radius:22px;
+    padding:22px 22px 20px;
+    margin:20px 0 8px;
+    box-shadow:0 10px 30px -16px var(--shadow);
+    position:relative;
+    overflow:hidden;
+  }
+  .overview::after{
+    content:"";position:absolute;right:-30px;bottom:-30px;width:140px;height:140px;
+    background:radial-gradient(circle,rgba(138,154,107,.16),transparent 70%);
+  }
+  .ov-stage{display:flex;align-items:center;gap:12px;margin-bottom:14px;}
+  .stage-pot{width:46px;height:46px;flex:0 0 auto;}
+  .ov-stage-txt .label{font-family:'Playfair Display',serif;font-size:1.2rem;color:var(--moss-deep);font-weight:600;line-height:1.1;}
+  .ov-stage-txt .pct{font-style:italic;color:var(--ink-soft);font-size:.92rem;}
+  .bar{
+    height:13px;border-radius:20px;background:var(--paper-2);
+    overflow:hidden;border:1px solid var(--line);position:relative;
+  }
+  .bar > span{
+    display:block;height:100%;width:0%;border-radius:20px;
+    background:linear-gradient(90deg,var(--sage),var(--moss));
+    transition:width .7s cubic-bezier(.2,.8,.25,1);
+  }
+  .ov-stats{display:flex;gap:10px;margin-top:16px;}
+  .stat{
+    flex:1;text-align:center;background:var(--paper);border:1px solid var(--line);
+    border-radius:14px;padding:10px 6px;
+  }
+  .stat b{display:block;font-family:'Playfair Display',serif;font-size:1.35rem;color:var(--moss);line-height:1;}
+  .stat small{display:block;font-size:.72rem;color:var(--ink-soft);margin-top:5px;letter-spacing:.3px;text-transform:uppercase;}
+
+  /* ---------- Onde parei ---------- */
+  .resume{
+    display:none;align-items:center;gap:12px;
+    background:linear-gradient(135deg,var(--peach-soft),var(--cream));
+    border:1px solid var(--peach);border-radius:18px;
+    padding:13px 16px;margin:14px 0 6px;cursor:pointer;
+    transition:transform .15s ease;
+  }
+  .resume:active{transform:scale(.99);}
+  .resume .ico{font-size:1.3rem;}
+  .resume .txt{flex:1;}
+  .resume .txt small{display:block;font-size:.74rem;color:var(--ink-soft);text-transform:uppercase;letter-spacing:.4px;}
+  .resume .txt strong{font-family:'Playfair Display',serif;color:var(--moss-deep);font-size:1.05rem;}
+  .resume .go{color:var(--moss);font-size:1.3rem;}
+
+  /* ---------- Filtros ---------- */
+  .filters{display:flex;gap:8px;margin:22px 0 6px;flex-wrap:wrap;justify-content:center;}
+  .filters button{
+    font-family:'Fraunces',serif;font-size:.9rem;
+    border:1px solid var(--line);background:var(--paper);color:var(--ink-soft);
+    padding:7px 16px;border-radius:30px;cursor:pointer;transition:all .2s ease;
+  }
+  .filters button.active{background:var(--moss);color:var(--paper);border-color:var(--moss);box-shadow:0 6px 14px -8px var(--shadow);}
+
+  /* ---------- Categorias e livros ---------- */
+  .cat-title{
+    font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--moss-deep);
+    margin:26px 4px 5px;font-weight:600;display:flex;align-items:center;gap:9px;
+  }
+  .cat-title::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--gold);flex:0 0 auto;}
+  .cat-title .small{font-style:italic;font-weight:400;font-size:.8rem;color:var(--ink-soft);font-family:'Fraunces',serif;}
+  .cat-desc{font-family:'Fraunces',serif;font-style:italic;font-size:.86rem;color:var(--ink-soft);margin:0 4px 14px 16px;line-height:1.5;}
+
+  .book{
+    background:var(--paper);border:1px solid var(--line);border-radius:16px;
+    padding:14px 16px;margin-bottom:10px;cursor:pointer;box-shadow:0 4px 14px -11px var(--shadow);
+    display:flex;align-items:center;gap:14px;transition:all .18s ease;position:relative;
+  }
+  .book:hover{border-color:var(--sage-soft);transform:translateX(2px);}
+  .book:active{transform:scale(.995);}
+  .book.done{background:linear-gradient(135deg,rgba(138,154,107,.14),var(--paper));border-color:var(--sage-soft);}
+  .b-ring{flex:0 0 auto;width:42px;height:42px;position:relative;}
+  .b-ring svg{transform:rotate(-90deg);}
+  .b-ring .num{
+    position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+    font-size:.72rem;color:var(--ink-soft);font-weight:500;
+  }
+  .b-ring .check{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--moss);font-size:1.05rem;}
+  .b-info{flex:1;min-width:0;}
+  .b-name{font-family:'Playfair Display',serif;font-size:1.12rem;color:var(--moss-deep);line-height:1.15;}
+  .b-meta{font-size:.8rem;color:var(--ink-soft);font-style:italic;}
+  .b-arrow{color:var(--sage);font-size:1.1rem;flex:0 0 auto;opacity:.6;}
+
+  /* ---------- Folha (modal) ---------- */
+  .sheet-bg{
+    position:fixed;inset:0;background:rgba(60,58,44,.45);backdrop-filter:blur(3px);
+    opacity:0;pointer-events:none;transition:opacity .3s ease;z-index:40;
+  }
+  .sheet-bg.open{opacity:1;pointer-events:auto;}
+  .sheet{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;
+    max-width:760px;margin:0 auto;
+    background:var(--paper);
+    border-radius:26px 26px 0 0;
+    box-shadow:0 -18px 50px -20px rgba(60,58,44,.5);
+    transform:translateY(100%);transition:transform .35s cubic-bezier(.2,.8,.25,1);
+    max-height:92vh;display:flex;flex-direction:column;
+    border-top:1px solid var(--line);
+  }
+  .sheet.open{transform:translateY(0);}
+  .sheet-grip{width:42px;height:5px;border-radius:10px;background:var(--line);margin:11px auto 4px;flex:0 0 auto;}
+  .sheet-scroll{overflow-y:auto;padding:8px 22px 30px;-webkit-overflow-scrolling:touch;}
+  .sheet-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;padding-top:8px;}
+  .sheet-head h2{font-family:'Playfair Display',serif;font-size:1.7rem;color:var(--moss-deep);margin:0;font-weight:600;line-height:1.1;}
+  .sheet-head .close{
+    flex:0 0 auto;border:none;background:var(--paper-2);color:var(--ink-soft);
+    width:34px;height:34px;border-radius:50%;font-size:1.1rem;cursor:pointer;line-height:1;
+  }
+  .sheet-tag{display:inline-block;font-size:.74rem;color:var(--moss);background:rgba(138,154,107,.16);padding:3px 11px;border-radius:20px;margin-top:6px;letter-spacing:.3px;}
+
+  .block-label{
+    font-size:.74rem;letter-spacing:1.2px;text-transform:uppercase;color:var(--gold);
+    margin:22px 0 7px;font-weight:600;display:flex;align-items:center;gap:7px;
+  }
+  .summary{font-size:1.02rem;color:var(--ink);line-height:1.7;}
+  .themes{display:flex;flex-wrap:wrap;gap:7px;}
+  .themes span{font-size:.84rem;color:var(--moss-deep);background:var(--cream);border:1px solid var(--line);padding:5px 13px;border-radius:30px;}
+  .refl{
+    font-style:italic;color:var(--ink-soft);font-size:1.02rem;line-height:1.7;
+    background:linear-gradient(135deg,rgba(230,179,148,.12),var(--cream));
+    border-left:3px solid var(--peach);border-radius:0 12px 12px 0;padding:13px 16px;
+  }
+
+  .chap-head{display:flex;align-items:baseline;justify-content:space-between;margin:24px 0 10px;}
+  .chap-head .pl{font-family:'Playfair Display',serif;color:var(--moss-deep);font-size:1.1rem;}
+  .chap-head .cnt{font-size:.82rem;color:var(--ink-soft);font-style:italic;}
+  .chaps{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:8px;}
+  .chap{
+    aspect-ratio:1;border:1px solid var(--line);background:var(--paper);
+    border-radius:12px;font-family:'Fraunces',serif;font-size:.95rem;color:var(--ink-soft);
+    cursor:pointer;transition:all .15s ease;display:flex;align-items:center;justify-content:center;
+  }
+  .chap:active{transform:scale(.92);}
+  .chap.read{
+    background:linear-gradient(135deg,var(--sage),var(--moss));color:var(--paper);
+    border-color:var(--moss);box-shadow:0 5px 12px -7px var(--shadow);
+  }
+  .chap-actions{display:flex;gap:9px;margin-top:16px;}
+  .chap-actions button{
+    flex:1;font-family:'Fraunces',serif;font-size:.88rem;padding:10px;border-radius:12px;cursor:pointer;transition:all .18s ease;
+  }
+  .btn-all{background:var(--moss);color:var(--paper);border:1px solid var(--moss);}
+  .btn-all:active{background:var(--moss-deep);}
+  .btn-clear{background:var(--paper);color:var(--ink-soft);border:1px solid var(--line);}
+
+  /* ---------- Rodapé ---------- */
+  footer{text-align:center;margin-top:34px;padding-top:20px;border-top:1px solid var(--line);}
+  footer .tools{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:12px;}
+  footer .tools button{
+    background:none;border:none;color:var(--ink-soft);font-family:'Fraunces',serif;
+    font-size:.85rem;cursor:pointer;padding:6px 10px;border-radius:8px;text-decoration:underline;text-underline-offset:3px;
+  }
+  footer .tools button:hover{color:var(--moss);}
+  footer .verse{font-style:italic;color:var(--taupe);font-size:.86rem;max-width:420px;margin:0 auto;}
+
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);
+    background:var(--moss-deep);color:var(--paper);padding:11px 20px;border-radius:30px;
+    font-size:.9rem;opacity:0;pointer-events:none;transition:all .3s ease;z-index:80;box-shadow:0 10px 26px -10px rgba(0,0,0,.4);
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+  @media(max-width:420px){
+    h1{font-size:2rem;}
+    .wrap{padding:22px 14px 60px;}
+    .chaps{grid-template-columns:repeat(auto-fill,minmax(42px,1fr));}
+  }
+</style>
+</head>
+<body>
+<div class="bg-fill"></div>
+<div class="wrap">
+  <header>
+    <svg class="leaf-top" viewBox="0 0 24 24" fill="none"><path d="M12 21c0-6 0-10 6-14-1 7-3 11-6 14Z" fill="#8a9a6b"/><path d="M12 21c0-6 0-10-6-14 1 7 3 11 6 14Z" fill="#5d6b48"/><path d="M12 21V8" stroke="#454f35" stroke-width="1.2" stroke-linecap="round"/></svg>
+    <h1>Jardim da Palavra</h1>
+    <div class="sub">sua leitura da Bíblia, crescendo um pouquinho a cada dia</div>
+  </header>
+
+  <div class="overview">
+    <div class="ov-stage">
+      <svg class="stage-pot" id="stagePot" viewBox="0 0 48 48"></svg>
+      <div class="ov-stage-txt">
+        <div class="label" id="stageLabel">Semente plantada</div>
+        <div class="pct" id="stagePct">0% da Bíblia lida</div>
+      </div>
+    </div>
+    <div class="bar"><span id="overallBar"></span></div>
+    <div class="ov-stats">
+      <div class="stat"><b id="statCh">0</b><small>capítulos</small></div>
+      <div class="stat"><b id="statBooks">0</b><small>livros completos</small></div>
+      <div class="stat"><b id="statPct">0%</b><small>concluído</small></div>
+    </div>
+  </div>
+
+  <div class="resume" id="resume">
+    <span class="ico">🌿</span>
+    <div class="txt"><small>Onde você parou</small><strong id="resumeTxt"></strong></div>
+    <span class="go">→</span>
+  </div>
+
+  <div class="filters">
+    <button data-f="all" class="active">Tudo</button>
+    <button data-f="AT">Antigo Testamento</button>
+    <button data-f="NT">Novo Testamento</button>
+  </div>
+
+  <div id="list"></div>
+
+  <footer>
+    <div class="tools">
+      <button id="btnBackup">Fazer backup</button>
+      <button id="btnRestore">Restaurar</button>
+      <button id="btnReset">Recomeçar</button>
+    </div>
+    <div class="verse">"A tua palavra é lâmpada para os meus pés e luz para o meu caminho." — Salmos 119:105</div>
+  </footer>
+</div>
+
+<div class="sheet-bg" id="sheetBg"></div>
+<div class="sheet" id="sheet">
+  <div class="sheet-grip"></div>
+  <div class="sheet-scroll" id="sheetScroll"></div>
+</div>
+
+<input type="file" id="fileInput" accept="application/json" style="display:none">
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===================== DADOS DOS LIVROS ===================== */
+const BOOKS = [
+/* --- Pentateuco --- */
+{id:'gn',name:'Gênesis',test:'AT',cat:'Pentateuco',ch:50,sum:`Os começos de tudo: a criação, o primeiro casal, a queda, o dilúvio e as histórias dos patriarcas Abraão, Isaque, Jacó e José. Um livro sobre origens, promessas e um Deus que caminha perto.`,themes:['Criação','Aliança','Família','Fé'],refl:`O que significa, pra você, confiar numa promessa antes de ver o cumprimento?`},
+{id:'ex',name:'Êxodo',test:'AT',cat:'Pentateuco',ch:40,sum:`A libertação do povo de Israel da escravidão no Egito, a travessia do mar e a entrega da lei no Sinai. A história de um Deus que ouve e resgata.`,themes:['Libertação','Lei','Presença'],refl:`De que "Egito" você sente vontade de ser libertada hoje?`},
+{id:'lv',name:'Levítico',test:'AT',cat:'Pentateuco',ch:27,sum:`Instruções sobre adoração, pureza e santidade — como um povo se aproxima de um Deus santo. Fica mais bonito quando lido como cuidado e proximidade, não só regras.`,themes:['Santidade','Adoração','Cuidado'],refl:`O que torna um momento ou um lugar "sagrado" pra você?`},
+{id:'nm',name:'Números',test:'AT',cat:'Pentateuco',ch:36,sum:`A jornada de Israel pelo deserto, com censos, murmurações e a fidelidade de Deus mesmo na demora. Um livro sobre caminhar quando o destino ainda está longe.`,themes:['Jornada','Paciência','Fidelidade'],refl:`Onde, na sua vida, você está "no deserto" — entre a saída e a chegada?`},
+{id:'dt',name:'Deuteronômio',test:'AT',cat:'Pentateuco',ch:34,sum:`Os discursos finais de Moisés, relembrando a história e chamando o povo a amar a Deus de coração. Um convite à memória e ao recomeço.`,themes:['Memória','Amor','Escolha'],refl:`Que histórias da sua vida vale a pena lembrar para seguir em frente?`},
+/* --- Históricos --- */
+{id:'js',name:'Josué',test:'AT',cat:'Históricos',ch:24,sum:`A entrada na terra prometida, com coragem, batalhas e a famosa promessa "sê forte e corajoso". Sobre receber, enfim, o que foi prometido.`,themes:['Coragem','Promessa'],refl:`Onde você precisa ser "forte e corajosa" neste momento?`},
+{id:'jz',name:'Juízes',test:'AT',cat:'Históricos',ch:21,sum:`Um ciclo de quedas e resgates, com líderes improváveis como Débora, Gideão e Sansão. Mostra a paciência de Deus com gente falha.`,themes:['Ciclos','Libertação','Graça'],refl:`Que padrão você gostaria de quebrar na sua vida?`},
+{id:'rt',name:'Rute',test:'AT',cat:'Históricos',ch:4,sum:`Uma história íntima de lealdade, recomeço e amor, entre Rute, Noemi e Boaz. Pequena, mas cheia de ternura e providência.`,themes:['Lealdade','Recomeço','Providência'],refl:`Quem são as "Noemis" e "Rutes" que caminham com você?`},
+{id:'1sm',name:'1 Samuel',test:'AT',cat:'Históricos',ch:31,sum:`A transição dos juízes para os reis, com Samuel, Saul e a ascensão de Davi. Sobre escutar a voz de Deus e o coração por trás das escolhas.`,themes:['Liderança','Obediência','Coração'],refl:`Como você costuma reconhecer que algo é, de fato, um chamado seu?`},
+{id:'2sm',name:'2 Samuel',test:'AT',cat:'Históricos',ch:24,sum:`O reinado de Davi, com suas vitórias, quedas e arrependimento. Um retrato honesto de grandeza e fragilidade juntas.`,themes:['Poder','Falha','Arrependimento'],refl:`O que te ajuda a recomeçar depois de um erro?`},
+{id:'1rs',name:'1 Reis',test:'AT',cat:'Históricos',ch:22,sum:`Salomão, o templo, a sabedoria e a divisão do reino. Sobre as escolhas que constroem — ou desfazem — um legado.`,themes:['Sabedoria','Legado'],refl:`Que tipo de legado você gostaria de deixar na sua casa?`},
+{id:'2rs',name:'2 Reis',test:'AT',cat:'Históricos',ch:25,sum:`A história dos reinos de Israel e Judá até o exílio, com os profetas Elias e Eliseu. Um aviso sobre o que sustenta um povo por dentro.`,themes:['Profecia','Declínio','Fidelidade'],refl:`O que sustenta a sua fé quando tudo ao redor muda?`},
+{id:'1cr',name:'1 Crônicas',test:'AT',cat:'Históricos',ch:29,sum:`Uma releitura da história de Israel a partir de Davi, com genealogias e muita adoração. Sobre pertencer a uma história maior.`,themes:['Pertencimento','Adoração','Herança'],refl:`De que história de fé você se sente parte?`},
+{id:'2cr',name:'2 Crônicas',test:'AT',cat:'Históricos',ch:36,sum:`A história dos reis de Judá e do templo, com chamados ao retorno e à oração. Sobre buscar a Deus de novo, e de novo.`,themes:['Restauração','Oração'],refl:`O que seria, pra você, um recomeço sincero hoje?`},
+{id:'ed',name:'Esdras',test:'AT',cat:'Históricos',ch:10,sum:`A volta do exílio e a reconstrução do templo. Sobre reerguer o que parecia perdido.`,themes:['Restauração','Retorno','Fé'],refl:`O que, na sua vida, você sente vontade de reconstruir?`},
+{id:'ne',name:'Neemias',test:'AT',cat:'Históricos',ch:13,sum:`A reconstrução dos muros de Jerusalém, com liderança, oração e trabalho prático. Fé e mãos à obra, juntas.`,themes:['Trabalho','Oração','Propósito'],refl:`Que "muro" você está reconstruindo agora, passo a passo?`},
+{id:'et',name:'Ester',test:'AT',cat:'Históricos',ch:10,sum:`Uma rainha corajosa que arrisca tudo para salvar seu povo — "para um momento como este". Deus age nos bastidores.`,themes:['Coragem','Providência','Propósito'],refl:`Para que "momento como este" você sente que está sendo preparada?`},
+/* --- Poéticos --- */
+{id:'job',name:'Jó',test:'AT',cat:'Poéticos e Sabedoria',ch:42,sum:`A jornada de um homem que perde tudo e luta com as grandes perguntas sobre o sofrimento e sobre Deus. Uma fé que questiona e, ainda assim, permanece.`,themes:['Sofrimento','Fé','Mistério'],refl:`Como você lida com perguntas que não têm resposta fácil?`},
+{id:'sl',name:'Salmos',test:'AT',cat:'Poéticos e Sabedoria',ch:150,sum:`Um livro inteiro de orações cantadas: alegria, lamento, gratidão, medo, louvor. A casa onde todo sentimento cabe diante de Deus.`,themes:['Oração','Emoção','Louvor'],refl:`Que sentimento seu precisa virar oração hoje?`},
+{id:'pv',name:'Provérbios',test:'AT',cat:'Poéticos e Sabedoria',ch:31,sum:`Sabedoria prática para a vida cotidiana: palavras, trabalho, relacionamentos, dinheiro. Pequenas verdades para o dia a dia.`,themes:['Sabedoria','Prudência','Caráter'],refl:`Em que área você gostaria de ter mais sabedoria agora?`},
+{id:'ec',name:'Eclesiastes',test:'AT',cat:'Poéticos e Sabedoria',ch:12,sum:`Uma busca honesta pelo sentido da vida, que conclui que há tempo para tudo e beleza no simples. Sobre viver com leveza e profundidade.`,themes:['Sentido','Tempo','Simplicidade'],refl:`O que, hoje, faz a vida valer a pena no que é simples?`},
+{id:'ct',name:'Cânticos',test:'AT',cat:'Poéticos e Sabedoria',ch:8,sum:`Um poema de amor terno e belo, celebrando o afeto e a intimidade. Sobre amar e ser amada.`,themes:['Amor','Beleza','Intimidade'],refl:`Onde você tem encontrado beleza e afeto ultimamente?`},
+/* --- Profetas Maiores --- */
+{id:'is',name:'Isaías',test:'AT',cat:'Profetas Maiores',ch:66,sum:`Grandes visões de juízo e, sobretudo, de consolo e esperança, com a promessa do Messias. "Aquietai-vos e sabei que eu sou Deus".`,themes:['Esperança','Consolo','Justiça'],refl:`De que consolo você precisa ouvir hoje?`},
+{id:'jr',name:'Jeremias',test:'AT',cat:'Profetas Maiores',ch:52,sum:`As palavras de um profeta sensível em tempos difíceis, com firmeza e ternura. "Eu sei os planos que tenho para vocês".`,themes:['Fidelidade','Esperança','Chamado'],refl:`Quando foi difícil falar uma verdade — e o que te deu coragem?`},
+{id:'lm',name:'Lamentações',test:'AT',cat:'Profetas Maiores',ch:5,sum:`Poemas de luto pela cidade destruída, que ainda assim encontram esperança: "as misericórdias se renovam a cada manhã".`,themes:['Luto','Esperança','Fidelidade'],refl:`Onde você tem visto misericórdias novas a cada manhã?`},
+{id:'ez',name:'Ezequiel',test:'AT',cat:'Profetas Maiores',ch:48,sum:`Visões intensas e imagens vívidas, incluindo os ossos secos que voltam a viver. Sobre restauração até onde parecia impossível.`,themes:['Restauração','Presença','Esperança'],refl:`Que parte de você sente vontade de "voltar a viver"?`},
+{id:'dn',name:'Daniel',test:'AT',cat:'Profetas Maiores',ch:12,sum:`Fé firme em terra estrangeira, com a cova dos leões e visões do futuro. Sobre manter-se íntegra sob pressão.`,themes:['Integridade','Coragem','Soberania'],refl:`O que te ajuda a manter seus valores mesmo sob pressão?`},
+/* --- Profetas Menores --- */
+{id:'os',name:'Oseias',test:'AT',cat:'Profetas Menores',ch:14,sum:`Um amor fiel apesar da infidelidade, como retrato do amor de Deus. Sobre ser amada mesmo sem merecer.`,themes:['Amor','Fidelidade','Graça'],refl:`Como é, pra você, sentir-se amada apesar das suas falhas?`},
+{id:'jl',name:'Joel',test:'AT',cat:'Profetas Menores',ch:3,sum:`Um chamado ao arrependimento e a promessa do derramar do Espírito. Sobre restauração depois da perda.`,themes:['Arrependimento','Restauração','Espírito'],refl:`O que você gostaria de ver restaurado na sua vida?`},
+{id:'am',name:'Amós',test:'AT',cat:'Profetas Menores',ch:9,sum:`Um clamor por justiça e por um cuidado real com os mais pobres. Fé que se traduz em ação.`,themes:['Justiça','Integridade','Cuidado'],refl:`Onde sua fé poderia virar um gesto concreto de cuidado?`},
+{id:'ob',name:'Obadias',test:'AT',cat:'Profetas Menores',ch:1,sum:`O menor livro do Antigo Testamento, sobre orgulho, justiça e as consequências de como tratamos os outros.`,themes:['Humildade','Justiça'],refl:`Onde a humildade te faria bem hoje?`},
+{id:'jn',name:'Jonas',test:'AT',cat:'Profetas Menores',ch:4,sum:`O profeta que fugiu, foi engolido pelo grande peixe e aprendeu sobre a misericórdia ampla de Deus. Sobre segundas chances.`,themes:['Misericórdia','Obediência','Graça'],refl:`De que "chamado" você às vezes tem vontade de fugir?`},
+{id:'mq',name:'Miqueias',test:'AT',cat:'Profetas Menores',ch:7,sum:`Justiça e esperança, com o famoso convite: "praticar a justiça, amar a misericórdia e andar humildemente com Deus".`,themes:['Justiça','Misericórdia','Humildade'],refl:`Como esse "andar humildemente" caberia no seu dia?`},
+{id:'na',name:'Naum',test:'AT',cat:'Profetas Menores',ch:3,sum:`Um lembrete de que o mal não tem a última palavra e a justiça vem. Sobre confiar que há acerto de contas.`,themes:['Justiça','Consolo'],refl:`Onde você precisa confiar que a justiça virá?`},
+{id:'hc',name:'Habacuque',test:'AT',cat:'Profetas Menores',ch:3,sum:`O profeta que questiona Deus com sinceridade e termina escolhendo confiar mesmo sem entender tudo.`,themes:['Dúvida','Fé','Alegria'],refl:`Você consegue se alegrar mesmo antes de ver a resposta?`},
+{id:'sf',name:'Sofonias',test:'AT',cat:'Profetas Menores',ch:3,sum:`Aviso e, no fim, uma das imagens mais ternas da Bíblia: Deus se alegra sobre você com cânticos.`,themes:['Juízo','Alegria','Amor'],refl:`Como é imaginar que Deus se alegra com você?`},
+{id:'ag',name:'Ageu',test:'AT',cat:'Profetas Menores',ch:2,sum:`Um chamado para reordenar prioridades e reconstruir o que importa. Sobre o que vem em primeiro lugar.`,themes:['Prioridades','Propósito','Ânimo'],refl:`O que merece o primeiro lugar na sua vida nesta fase?`},
+{id:'zc',name:'Zacarias',test:'AT',cat:'Profetas Menores',ch:14,sum:`Visões de esperança e restauração, apontando para o futuro e para o Messias. Sobre não desprezar os pequenos começos.`,themes:['Esperança','Restauração','Fé'],refl:`Que pequeno começo seu merece ser valorizado?`},
+{id:'ml',name:'Malaquias',test:'AT',cat:'Profetas Menores',ch:4,sum:`As últimas palavras do Antigo Testamento, sobre fidelidade, gratidão e a expectativa de algo novo a caminho.`,themes:['Fidelidade','Gratidão','Esperança'],refl:`Pelo que você é grata, mesmo nas pequenas coisas?`},
+/* --- Evangelhos --- */
+{id:'mt',name:'Mateus',test:'NT',cat:'Evangelhos',ch:28,sum:`A vida de Jesus apresentada como o Rei prometido, com o Sermão do Monte e muitos ensinos. Sobre o reino que começa no coração.`,themes:['Reino','Ensino','Fé'],refl:`Qual ensino de Jesus você gostaria de viver melhor?`},
+{id:'mc',name:'Marcos',test:'NT',cat:'Evangelhos',ch:16,sum:`O evangelho mais direto e ágil, mostrando Jesus em ação e em serviço. Sobre uma fé que se vê no movimento.`,themes:['Ação','Serviço','Fé'],refl:`Como sua fé tem aparecido nas suas atitudes?`},
+{id:'lc',name:'Lucas',test:'NT',cat:'Evangelhos',ch:24,sum:`Um relato cuidadoso e cheio de compaixão, atento aos pequenos, às mulheres e aos esquecidos. Sobre o amor que acolhe.`,themes:['Compaixão','Acolhimento','Alegria'],refl:`Quem, ao seu redor, precisa de um olhar mais acolhedor?`},
+{id:'joao',name:'João',test:'NT',cat:'Evangelhos',ch:21,sum:`Um evangelho profundo e poético sobre quem Jesus é e sobre o amor de Deus. "Eu sou..." e a vida em plenitude.`,themes:['Amor','Fé','Vida'],refl:`O que seria, pra você, viver de forma mais plena?`},
+/* --- História --- */
+{id:'at',name:'Atos',test:'NT',cat:'História',ch:28,sum:`O nascimento e a expansão da igreja, com o Espírito Santo, coragem e comunidade. Sobre uma fé que cresce em conjunto.`,themes:['Espírito','Missão','Comunidade'],refl:`Como a vida em comunidade fortalece a sua fé?`},
+/* --- Cartas de Paulo --- */
+{id:'rm',name:'Romanos',test:'NT',cat:'Cartas de Paulo',ch:16,sum:`A carta mais completa sobre o evangelho, a graça e a vida de fé. Profunda e libertadora.`,themes:['Graça','Fé','Transformação'],refl:`O que muda quando você se sabe amada pela graça, e não pelo desempenho?`},
+{id:'1co',name:'1 Coríntios',test:'NT',cat:'Cartas de Paulo',ch:16,sum:`Conselhos práticos para uma comunidade real, incluindo o belíssimo capítulo do amor. Sobre viver bem em meio às diferenças.`,themes:['Amor','Comunidade','Sabedoria'],refl:`Como o "amor é paciente" caberia na sua casa hoje?`},
+{id:'2co',name:'2 Coríntios',test:'NT',cat:'Cartas de Paulo',ch:13,sum:`Uma carta honesta sobre fraqueza, consolo e uma força que se aperfeiçoa justamente na fragilidade.`,themes:['Fraqueza','Consolo','Esperança'],refl:`Onde você tem sentido força justamente na fraqueza?`},
+{id:'gl',name:'Gálatas',test:'NT',cat:'Cartas de Paulo',ch:6,sum:`Um chamado à liberdade: viver pela graça, não pelo peso das regras. Sobre respirar aliviada.`,themes:['Liberdade','Graça','Fé'],refl:`De que peso desnecessário você gostaria de se libertar?`},
+{id:'ef',name:'Efésios',test:'NT',cat:'Cartas de Paulo',ch:6,sum:`Sobre identidade, unidade e a vida nova em Cristo, com a imagem da armadura de Deus. Sobre saber quem você é.`,themes:['Identidade','Graça','Propósito'],refl:`Como você descreveria quem você é, no seu melhor?`},
+{id:'fp',name:'Filipenses',test:'NT',cat:'Cartas de Paulo',ch:4,sum:`A carta da alegria, escrita até na dificuldade. "Posso todas as coisas" e a paz que excede todo entendimento.`,themes:['Alegria','Gratidão','Paz'],refl:`O que te traz alegria mesmo em dias difíceis?`},
+{id:'cl',name:'Colossenses',test:'NT',cat:'Cartas de Paulo',ch:4,sum:`Sobre a suficiência de Cristo e uma vida cotidiana cheia de gratidão. Sobre o sagrado escondido no comum.`,themes:['Gratidão','Fé','Vida diária'],refl:`Como transformar tarefas comuns em algo com mais sentido?`},
+{id:'1ts',name:'1 Tessalonicenses',test:'NT',cat:'Cartas de Paulo',ch:5,sum:`Encorajamento, esperança e o cuidado de viver bem enquanto esperamos. "Alegrai-vos sempre, orai, dai graças".`,themes:['Esperança','Ânimo','Gratidão'],refl:`O que te ajudaria a viver com mais esperança no dia a dia?`},
+{id:'2ts',name:'2 Tessalonicenses',test:'NT',cat:'Cartas de Paulo',ch:3,sum:`Firmeza e perseverança em meio às dificuldades e à espera. Sobre não desanimar de fazer o bem.`,themes:['Perseverança','Esperança','Fé'],refl:`Onde você precisa de fôlego para não desistir do bem?`},
+{id:'1tm',name:'1 Timóteo',test:'NT',cat:'Cartas de Paulo',ch:6,sum:`Conselhos a um jovem líder sobre fé sincera, integridade e cuidado com os outros.`,themes:['Integridade','Fé','Serviço'],refl:`O que é, pra você, uma fé verdadeiramente sincera?`},
+{id:'2tm',name:'2 Timóteo',test:'NT',cat:'Cartas de Paulo',ch:4,sum:`Palavras finais e tocantes de Paulo: "combati o bom combate, completei a corrida, guardei a fé". Sobre terminar bem.`,themes:['Fidelidade','Coragem','Legado'],refl:`Que "bom combate" você gostaria de poder dizer que travou?`},
+{id:'tt',name:'Tito',test:'NT',cat:'Cartas de Paulo',ch:3,sum:`Sobre viver de um jeito coerente com a fé, com bondade prática no dia a dia.`,themes:['Integridade','Bondade','Fé'],refl:`Onde a bondade prática faria diferença essa semana?`},
+{id:'fm',name:'Filemom',test:'NT',cat:'Cartas de Paulo',ch:1,sum:`Uma carta curta e linda sobre perdão, reconciliação e tratar o outro como irmão.`,themes:['Perdão','Reconciliação','Amor'],refl:`Existe alguma reconciliação que o seu coração pede?`},
+/* --- Cartas Gerais --- */
+{id:'hb',name:'Hebreus',test:'NT',cat:'Cartas Gerais',ch:13,sum:`Sobre a grandeza de Cristo e a fé que persevera, com a famosa "galeria da fé". Sobre seguir confiando.`,themes:['Fé','Perseverança','Esperança'],refl:`Quem são seus exemplos de fé que perseverou?`},
+{id:'tg',name:'Tiago',test:'NT',cat:'Cartas Gerais',ch:5,sum:`Fé prática que se vê nas atitudes, nas palavras e no cuidado com os outros. Sobre coerência.`,themes:['Fé','Ação','Sabedoria'],refl:`Como sua fé poderia aparecer mais nas suas palavras?`},
+{id:'1pe',name:'1 Pedro',test:'NT',cat:'Cartas Gerais',ch:5,sum:`Esperança e firmeza em meio às dificuldades, com ternura e dignidade. Sobre confiar mesmo quando dói.`,themes:['Esperança','Sofrimento','Graça'],refl:`O que te dá firmeza nos tempos difíceis?`},
+{id:'2pe',name:'2 Pedro',test:'NT',cat:'Cartas Gerais',ch:3,sum:`Um chamado a crescer na fé e a não se deixar levar por enganos. Sobre amadurecer.`,themes:['Crescimento','Discernimento','Fé'],refl:`Em que área da fé você sente vontade de crescer?`},
+{id:'1jo',name:'1 João',test:'NT',cat:'Cartas Gerais',ch:5,sum:`Uma carta sobre amor e certeza: "Deus é amor". Simples e profunda ao mesmo tempo.`,themes:['Amor','Fé','Certeza'],refl:`Como você tem experimentado, na prática, que "Deus é amor"?`},
+{id:'2jo',name:'2 João',test:'NT',cat:'Cartas Gerais',ch:1,sum:`Uma cartinha sobre andar no amor e na verdade. Breve e doce.`,themes:['Amor','Verdade','Fidelidade'],refl:`O que significa, pra você, unir amor e verdade?`},
+{id:'3jo',name:'3 João',test:'NT',cat:'Cartas Gerais',ch:1,sum:`Uma nota pessoal sobre hospitalidade e fazer o bem. Sobre acolher quem chega.`,themes:['Hospitalidade','Bondade','Fé'],refl:`Como você gosta de acolher as pessoas na sua casa?`},
+{id:'jd',name:'Judas',test:'NT',cat:'Cartas Gerais',ch:1,sum:`Um apelo curto para perseverar na fé e cuidar uns dos outros.`,themes:['Perseverança','Fé','Cuidado'],refl:`Quem precisa do seu cuidado para não desanimar?`},
+/* --- Apocalíptico --- */
+{id:'ap',name:'Apocalipse',test:'NT',cat:'Profético',ch:22,sum:`Visões intensas que terminam em esperança: Deus enxuga toda lágrima e faz novas todas as coisas. Sobre o final que é, na verdade, um recomeço.`,themes:['Esperança','Renovação','Fé'],refl:`Como é imaginar um dia sem lágrimas e tudo renovado?`},
+];
+
+const CATS_AT=['Pentateuco','Históricos','Poéticos e Sabedoria','Profetas Maiores','Profetas Menores'];
+const CATS_NT=['Evangelhos','História','Cartas de Paulo','Cartas Gerais','Profético'];
+const CATS_DESC={
+  'Pentateuco':'Os cinco primeiros livros, atribuídos a Moisés. Trazem a criação do mundo, o início da fé e a Lei — os alicerces de toda a Bíblia.',
+  'Históricos':'A história do povo de Israel: a conquista da terra prometida, os reis, o exílio e o retorno para casa.',
+  'Poéticos e Sabedoria':'Poesia, orações e sabedoria para a vida e para a alma — louvor, lamento, amor e o sentido das coisas.',
+  'Profetas Maiores':'Os livros proféticos mais longos, com grandes visões, avisos e, sobretudo, muita esperança.',
+  'Profetas Menores':'Doze livros proféticos mais curtinhos, mas igualmente potentes, com mensagens de justiça e restauração.',
+  'Evangelhos':'Quatro relatos da vida, dos ensinos, da morte e da ressurreição de Jesus, cada um com seu olhar.',
+  'História':'O nascimento e a expansão da primeira igreja, logo depois de Jesus, com a chegada do Espírito Santo.',
+  'Cartas de Paulo':'Cartas escritas pelo apóstolo Paulo às primeiras comunidades cristãs, cheias de fé e orientação prática.',
+  'Cartas Gerais':'Cartas de vários autores às igrejas em geral, sobre fé, amor, esperança e perseverança.',
+  'Profético':'Visões sobre o futuro e a esperança final: um novo céu, uma nova terra e o fim de toda lágrima.'
+};
+const TOTAL_CH=BOOKS.reduce((s,b)=>s+b.ch,0); // 1189
+const STORE_KEY='jardim_palavra_v1';
+
+/* ===================== ESTADO + ARMAZENAMENTO ===================== */
+let state={read:{},last:null};
+
+function load(){
+  try{
+    const raw=localStorage.getItem(STORE_KEY);
+    if(raw){const d=JSON.parse(raw);state.read=d.read||{};state.last=d.last||null;}
+  }catch(e){/* preview sem armazenamento: segue em memória */}
+}
+function save(){
+  try{localStorage.setItem(STORE_KEY,JSON.stringify(state));}catch(e){/* preview */}
+}
+function readSet(id){return state.read[id]||[];}
+function isRead(id,c){return readSet(id).includes(c);}
+function toggle(id,c){
+  let arr=readSet(id).slice();
+  if(arr.includes(c)){arr=arr.filter(x=>x!==c);}
+  else{arr.push(c);state.last={id,ch:c,ts:Date.now()};}
+  arr.sort((a,b)=>a-b);
+  state.read[id]=arr;
+  if(arr.length===0)delete state.read[id];
+  save();
+}
+
+/* ===================== CÁLCULOS ===================== */
+function totalRead(){return BOOKS.reduce((s,b)=>s+readSet(b.id).length,0);}
+function booksDone(){return BOOKS.filter(b=>readSet(b.id).length===b.ch).length;}
+function bookPct(b){return Math.round((readSet(b.id).length/b.ch)*100);}
+
+function stageOf(pct){
+  if(pct===0)return{l:'Semente plantada',art:'seed'};
+  if(pct<15)return{l:'Brotando',art:'sprout'};
+  if(pct<35)return{l:'Criando folhas',art:'leaves'};
+  if(pct<55)return{l:'Crescendo forte',art:'plant'};
+  if(pct<75)return{l:'Em botão',art:'bud'};
+  if(pct<100)return{l:'Florescendo',art:'flower'};
+  return{l:'Jardim completo',art:'tree'};
+}
+function potSVG(art){
+  const pot='<path d="M16 36h16l-2 8a2 2 0 0 1-2 1.6H20a2 2 0 0 1-2-1.6Z" fill="#c19a4b"/><rect x="15" y="33" width="18" height="4" rx="1.5" fill="#a9863f"/>';
+  let plant='';
+  if(art==='seed')plant='<ellipse cx="24" cy="33" rx="3" ry="2" fill="#8a7350"/>';
+  else if(art==='sprout')plant='<path d="M24 33v-7" stroke="#5d6b48" stroke-width="2" stroke-linecap="round"/><path d="M24 28c-3-1-5 0-6-2 3-1 5 0 6 2Z" fill="#8a9a6b"/>';
+  else if(art==='leaves')plant='<path d="M24 33V22" stroke="#5d6b48" stroke-width="2" stroke-linecap="round"/><path d="M24 26c-4-1-6 1-7-2 3-1 6 0 7 2ZM24 24c4-1 6 1 7-2-3-1-6 0-7 2Z" fill="#8a9a6b"/>';
+  else if(art==='plant')plant='<path d="M24 33V18" stroke="#5d6b48" stroke-width="2" stroke-linecap="round"/><path d="M24 24c-4-1-7 1-8-2 3-2 7 0 8 2ZM24 21c4-1 7 1 8-2-3-2-7 0-8 2ZM24 27c-3-1-5 1-6-1 3-1 5-1 6 1Z" fill="#8a9a6b"/>';
+  else if(art==='bud')plant='<path d="M24 33V16" stroke="#5d6b48" stroke-width="2" stroke-linecap="round"/><path d="M24 22c-4-1-7 1-8-2 3-2 7 0 8 2ZM24 19c4-1 7 1 8-2-3-2-7 0-8 2Z" fill="#8a9a6b"/><circle cx="24" cy="14" r="3.4" fill="#e6b394"/>';
+  else if(art==='flower')plant='<path d="M24 33V17" stroke="#5d6b48" stroke-width="2" stroke-linecap="round"/><path d="M24 23c-4-1-7 1-8-2 3-2 7 0 8 2Z" fill="#8a9a6b"/><g fill="#e6b394"><circle cx="24" cy="11" r="2.6"/><circle cx="20.4" cy="13.4" r="2.6"/><circle cx="27.6" cy="13.4" r="2.6"/><circle cx="21.8" cy="9.2" r="2.6"/><circle cx="26.2" cy="9.2" r="2.6"/></g><circle cx="24" cy="11.6" r="2" fill="#c19a4b"/>';
+  else plant='<path d="M24 34V20" stroke="#6b5638" stroke-width="2.4" stroke-linecap="round"/><circle cx="24" cy="13" r="8" fill="#8a9a6b"/><circle cx="18" cy="17" r="5.5" fill="#5d6b48"/><circle cx="30" cy="17" r="5.5" fill="#5d6b48"/>';
+  return plant+pot;
+}
+
+/* ===================== RENDER ===================== */
+const $=id=>document.getElementById(id);
+let filter='all';
+
+function renderOverview(){
+  const r=totalRead();
+  const pct=Math.round((r/TOTAL_CH)*100);
+  const st=stageOf(pct);
+  $('overallBar').style.width=pct+'%';
+  $('statCh').textContent=r.toLocaleString('pt-BR');
+  $('statBooks').textContent=booksDone();
+  $('statPct').textContent=pct+'%';
+  $('stageLabel').textContent=st.l;
+  $('stagePct').textContent=pct+'% da Bíblia lida ('+r.toLocaleString('pt-BR')+' de '+TOTAL_CH.toLocaleString('pt-BR')+')';
+  $('stagePot').innerHTML=potSVG(st.art);
+
+  // onde parei
+  if(state.last){
+    const b=BOOKS.find(x=>x.id===state.last.id);
+    if(b){
+      $('resume').style.display='flex';
+      $('resumeTxt').textContent=b.name+' '+state.last.ch;
+    }
+  }else{$('resume').style.display='none';}
+}
+
+function ringSVG(pct){
+  const r=18,c=2*Math.PI*r,off=c-(pct/100)*c;
+  return '<svg width="42" height="42" viewBox="0 0 42 42">'+
+    '<circle cx="21" cy="21" r="'+r+'" fill="none" stroke="#e0d6c0" stroke-width="3.5"/>'+
+    '<circle cx="21" cy="21" r="'+r+'" fill="none" stroke="#5d6b48" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="'+c+'" stroke-dashoffset="'+off+'"/></svg>';
+}
+
+function renderList(){
+  const tests=filter==='all'?['AT','NT']:[filter];
+  let html='';
+  tests.forEach(t=>{
+    const cats=t==='AT'?CATS_AT:CATS_NT;
+    const tName=t==='AT'?'Antigo Testamento':'Novo Testamento';
+    const tBooks=BOOKS.filter(b=>b.test===t);
+    const tRead=tBooks.reduce((s,b)=>s+readSet(b.id).length,0);
+    const tTot=tBooks.reduce((s,b)=>s+b.ch,0);
+    html+='<div class="cat-title" style="margin-top:30px;font-size:1.25rem"><span style="background:none;width:auto;height:auto">'+(t==='AT'?'📜':'🕊️')+'</span>'+tName+' <span class="small">· '+Math.round(tRead/tTot*100)+'%</span></div>';
+    cats.forEach(cat=>{
+      const list=tBooks.filter(b=>b.cat===cat);
+      if(!list.length)return;
+      html+='<div class="cat-title">'+cat+'</div><div class="cat-desc">'+(CATS_DESC[cat]||'')+'</div>';
+      list.forEach(b=>{
+        const p=bookPct(b),done=p===100;
+        html+='<div class="book'+(done?' done':'')+'" data-book="'+b.id+'">'+
+          '<div class="b-ring">'+ringSVG(p)+(done?'<div class="check">✦</div>':'<div class="num">'+readSet(b.id).length+'/'+b.ch+'</div>')+'</div>'+
+          '<div class="b-info"><div class="b-name">'+b.name+'</div><div class="b-meta">'+(done?'completo 🌿':b.ch+' capítulos · '+p+'%')+'</div></div>'+
+          '<div class="b-arrow">→</div></div>';
+      });
+    });
+  });
+  $('list').innerHTML=html;
+  document.querySelectorAll('.book').forEach(el=>el.onclick=()=>openSheet(el.dataset.book));
+}
+
+/* ===================== FOLHA DO LIVRO ===================== */
+let currentBook=null;
+function openSheet(id){
+  const b=BOOKS.find(x=>x.id===id);if(!b)return;currentBook=id;
+  $('sheetScroll').innerHTML=
+    '<div class="sheet-head"><div><h2>'+b.name+'</h2><span class="sheet-tag">'+b.cat+'</span></div>'+
+    '<button class="close" id="closeBtn">✕</button></div>'+
+    '<div class="block-label">📖 Sobre o livro</div><div class="summary">'+b.sum+'</div>'+
+    '<div class="block-label">🌾 Temas principais</div><div class="themes">'+b.themes.map(t=>'<span>'+t+'</span>').join('')+'</div>'+
+    '<div class="block-label">🤍 Para refletir, Bibiana</div><div class="refl">'+b.refl+'</div>'+
+    '<div class="chap-head"><span class="pl">Capítulos</span><span class="cnt" id="chapCnt"></span></div>'+
+    '<div class="chaps" id="chaps"></div>'+
+    '<div class="chap-actions"><button class="btn-all" id="markAll">Marcar livro inteiro</button><button class="btn-clear" id="clearAll">Limpar</button></div>';
+  renderChaps(b);
+  $('closeBtn').onclick=closeSheet;
+  $('markAll').onclick=()=>{state.read[b.id]=Array.from({length:b.ch},(_,i)=>i+1);state.last={id:b.id,ch:b.ch,ts:Date.now()};save();renderChaps(b);refreshBg();toast(b.name+' marcado como lido 🌿');};
+  $('clearAll').onclick=()=>{delete state.read[b.id];save();renderChaps(b);refreshBg();};
+  $('sheetBg').classList.add('open');$('sheet').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function renderChaps(b){
+  let h='';
+  for(let c=1;c<=b.ch;c++){h+='<button class="chap'+(isRead(b.id,c)?' read':'')+'" data-c="'+c+'">'+c+'</button>';}
+  $('chaps').innerHTML=h;
+  $('chapCnt').textContent=readSet(b.id).length+' de '+b.ch+' lidos';
+  document.querySelectorAll('#chaps .chap').forEach(el=>el.onclick=()=>{
+    toggle(b.id,parseInt(el.dataset.c));
+    el.classList.toggle('read');
+    $('chapCnt').textContent=readSet(b.id).length+' de '+b.ch+' lidos';
+    refreshBg();
+  });
+}
+function closeSheet(){$('sheetBg').classList.remove('open');$('sheet').classList.remove('open');document.body.style.overflow='';currentBook=null;}
+function refreshBg(){renderOverview();renderList();}
+
+/* ===================== BACKUP / RESTAURAR / RESET ===================== */
+function toast(msg){const t=$('toast');t.textContent=msg;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);}
+
+$('btnBackup').onclick=()=>{
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);const a=document.createElement('a');
+  a.href=url;a.download='jardim-da-palavra-backup.json';a.click();URL.revokeObjectURL(url);
+  toast('Backup salvo 🌿');
+};
+$('btnRestore').onclick=()=>$('fileInput').click();
+$('fileInput').onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  const rd=new FileReader();
+  rd.onload=()=>{try{const d=JSON.parse(rd.result);state.read=d.read||{};state.last=d.last||null;save();refreshBg();toast('Progresso restaurado 🌿');}catch(err){toast('Arquivo inválido');}};
+  rd.readAsText(f);e.target.value='';
+};
+$('btnReset').onclick=()=>{
+  if(confirm('Tem certeza que quer recomeçar? Todo o progresso será apagado.')){
+    state={read:{},last:null};save();refreshBg();toast('Tudo zerado. Um novo começo 🌱');
+  }
+};
+
+/* filtros */
+document.querySelectorAll('.filters button').forEach(btn=>{
+  btn.onclick=()=>{document.querySelectorAll('.filters button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');filter=btn.dataset.f;renderList();};
+});
+$('resume').onclick=()=>{if(state.last)openSheet(state.last.id);};
+$('sheetBg').onclick=closeSheet;
+
+/* iniciar */
+load();renderOverview();renderList();
+</script>
+</body>
+</html>
